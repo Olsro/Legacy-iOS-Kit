@@ -146,8 +146,11 @@ class GuidedTest(unittest.TestCase):
 
     def test_one_guided_entry_runs_complete_pipeline(self):
         with tempfile.TemporaryDirectory() as folder,patch.object(guided,'STATE',Path(folder)),patch.object(guided,'connected',return_value=(IDENTITY,None)),patch.object(guided,'releases',return_value=[RELEASE]),patch.object(guided,'enter_dfu') as dfu,patch.object(guided,'prepare',return_value={'session':'prepared'}) as prepare,patch('provision_restore.run',return_value={'success':True}) as restore:
-            answers=iter(['1','n','','y'])
-            result=guided.menu('iPhone5,2','123',read=lambda _:next(answers),show=lambda _:None)
+            answers=iter(['1','n','','','invalid','y'])
+            messages=[]
+            result=guided.menu('iPhone5,2','123',read=lambda _:next(answers),show=messages.append)
+            self.assertEqual(sum(line.startswith('Type y to erase') for line in messages),2)
+            prepare.assert_called_once()
             self.assertEqual(result,{'success':True});dfu.assert_called_once();restore.assert_called_once()
             self.assertTrue(restore.call_args.kwargs['erase'])
             self.assertEqual(restore.call_args.kwargs['session'],'prepared')

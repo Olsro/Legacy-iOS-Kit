@@ -9493,7 +9493,13 @@ menu_restore() {
             fi
         fi
         case $device_type in
-            iPad2,4      ) print "* iPad2,4 does not support 6.1.3 downgrades, you need blobs for 6.1.3 or 7.1.x"; echo;;
+            iPad2,4 )
+                print "* For a standard iOS 6.1.3 downgrade on iPad2,4, use iOS 6.1.3 or 7.1.x SHSH blobs."
+                if [[ $1 != "ipsw" ]] && olsn0w_supported; then
+                    print "* To restore to iOS 6.1.3 without saved SHSH blobs, select \"olsn0w (choose iOS version)\"."
+                fi
+                echo
+            ;;
             iPhone5,[34] ) print "* iPhone 5C does not support 8.4.1 downgrades, you need blobs for 8.4.1 or 7.x"; echo;;
         esac
         input "Select an option:"

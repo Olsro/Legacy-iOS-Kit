@@ -406,7 +406,12 @@ def menu(product,ecid,udid=None,refresh=False,read=input,show=print):
     boot_note=' Verbose boot: '+('enabled.' if verbose else 'disabled.')
     if dead:boot_note+=' Baseband: left untouched (dead-bb).'
     show('Ready: restore '+product+' to iOS '+selected['version']+'. This erases all data on this device.'+setup_note+boot_note)
-    if read('Continue with restoration? [y/N]: ').strip().lower() not in ('y','yes'):
+    while True:
+        answer=read('Continue with restoration? [y/n]: ').strip().lower()
+        if answer in ('y','yes','n','no'):
+            break
+        show('Type y to erase and restore the device, or n to cancel and keep the prepared files.')
+    if answer in ('n','no'):
         show('Cancelled. Prepared files retained; no device was erased.');return
     from provision_restore import run as restore
     from provision_run import DfuPreparationError
