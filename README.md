@@ -141,7 +141,10 @@ See the [olsn0w guide](resources/olsn0w/README.md) for rescue commands,
 implementation details and remaining qualification limits. Back up important
 data before any restore; the installation erases the device.
 
-The bundled [A5Mate Wii homebrew](resources/a5mate-wii/README.md) includes
+The [A5Mate Wii homebrew](resources/a5mate-wii/README.md) lives in its own
+repository, [Olsro/a5mate](https://github.com/Olsro/a5mate), tracked here as a
+git submodule (`resources/a5mate-wii`; run `git submodule update --init` after
+cloning). It includes
 separate 8940, 8942 and 8945 builds for the Homebrew Channel SD card. PwnDFU
 was observed on the 4S (8940) and iPod touch 5G (8942); PwnDFU and ramdisk
 boot were also confirmed on the test iPad 3 (8945), as recorded in the homebrew guide.

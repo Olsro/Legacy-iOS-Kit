@@ -1,0 +1,3 @@
+[submodule "resources/a5mate-wii"]
+	path = resources/a5mate-wii
+	url = git@github.com:Olsro/a5mate.git
