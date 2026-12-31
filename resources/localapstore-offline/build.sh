@@ -23,3 +23,10 @@ xcrun --sdk iphoneos clang -target arm64-apple-ios7.0 -Os -fPIC \
     "$(dirname "$0")/OfflineCatalog.c" -o "$output/LocalAPStoreOffline.arm64.dylib"
 lipo -create "$output/LocalAPStoreOffline.armv7.dylib" \
     "$output/LocalAPStoreOffline.arm64.dylib" -output "$output/LocalAPStoreOffline.dylib"
+if command -v ldid >/dev/null 2>&1; then
+    ldid -S "$output/LocalAPStoreOffline.dylib"
+elif command -v codesign >/dev/null 2>&1; then
+    codesign --force --sign - --timestamp=none "$output/LocalAPStoreOffline.dylib"
+else
+    echo "warning: no ldid or codesign found; MobileSubstrate will reject the unsigned dylib" >&2
+fi

@@ -93,8 +93,24 @@ static void load_configuration(void) {
     Obj bundle = send0(main_bundle, "bundleIdentifier");
     Obj path = send0(main_bundle, "bundlePath");
     /* Never synthesize StoreKit metadata inside an Apple/system process. */
-    if (!bundle || !path || !((int (*)(Obj, Sel, Obj))objc_msgSend)(path,
-            selector("hasPrefix:"), string("/var/mobile/Applications/"))) return;
+    if (!bundle || !path) return;
+    const char *path_string = utf8(path);
+    static const char *const app_prefixes[] = {
+        "/var/mobile/Applications/",                          /* iOS 7 and earlier */
+        "/private/var/mobile/Applications/",
+        "/var/mobile/Containers/Bundle/Application/",         /* iOS 8 */
+        "/private/var/mobile/Containers/Bundle/Application/",
+        "/var/containers/Bundle/Application/",                /* iOS 9 and later */
+        "/private/var/containers/Bundle/Application/",
+    };
+    int in_app_container = 0;
+    for (unsigned i = 0; i < sizeof(app_prefixes) / sizeof(app_prefixes[0]); ++i) {
+        if (!strncmp(path_string, app_prefixes[i], strlen(app_prefixes[i]))) {
+            in_app_container = 1;
+            break;
+        }
+    }
+    if (!in_app_container) return;
     ski_mode = !strcmp(utf8(bundle), "com.DefiantDev.SkiSafari");
     jetpack_mode = !strcmp(utf8(bundle), "com.halfbrick.jetpack");
     zombie_mode = !strcmp(utf8(bundle), "net.mobigame.ZombieCarnaval");
